@@ -28,3 +28,18 @@ def create_app() -> FastAPI:
 
 
 app = create_app()
+
+from fastapi import Request, HTTPException
+from fastapi.responses import JSONResponse
+from app.shared.api_response import ApiResponse
+
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request: Request, exc: HTTPException):
+    response_body = ApiResponse.fail(
+        message=str(exc.detail),
+        error={"code": exc.status_code}
+    )
+    return JSONResponse(
+        status_code=exc.status_code,
+        content=response_body.model_dump()
+    )
